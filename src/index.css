@@ -1,0 +1,1296 @@
+@import "tailwindcss";
+
+/* Phones held sideways. */
+@custom-variant short (@media (orientation: landscape) and (max-height: 540px));
+/* Phones with little height to spare. */
+@custom-variant tight (@media (orientation: portrait) and (max-height: 700px));
+/* Upright tablets, which still use the phone arrangement. */
+@custom-variant tablet (@media (min-width: 600px) and (max-width: 899.98px) and (min-height: 541px));
+
+@font-face {
+  font-family: "Eczar";
+  src: url("./assets/fonts/eczar.woff2") format("woff2");
+  font-weight: 400 800;
+  font-display: block;
+}
+@font-face {
+  font-family: "Anek Latin";
+  src: url("./assets/fonts/anek-latin.woff2") format("woff2");
+  font-weight: 400 800;
+  font-stretch: 75% 100%;
+  font-display: block;
+}
+@font-face {
+  font-family: "Kalam";
+  src: url("./assets/fonts/kalam.woff2") format("woff2");
+  font-weight: 400;
+  font-display: block;
+}
+
+/* Tamil. Noto Sans Tamil is a little larger than Latin at the same size, so each
+   face is scaled down (size-adjust) to sit level with Eczar and Anek Latin. */
+@font-face {
+  font-family: "Tamil UI";
+  src: url("./assets/fonts/tamil-400.woff2") format("woff2");
+  font-weight: 400;
+  size-adjust: 90%;
+  font-display: block;
+}
+@font-face {
+  font-family: "Tamil UI";
+  src: url("./assets/fonts/tamil-600.woff2") format("woff2");
+  font-weight: 600;
+  size-adjust: 90%;
+  font-display: block;
+}
+@font-face {
+  font-family: "Tamil UI";
+  src: url("./assets/fonts/tamil-700.woff2") format("woff2");
+  font-weight: 700;
+  size-adjust: 90%;
+  font-display: block;
+}
+@font-face {
+  font-family: "Tamil Display";
+  src: url("./assets/fonts/tamil-700.woff2") format("woff2");
+  font-weight: 700;
+  size-adjust: 86%;
+  font-display: block;
+}
+@font-face {
+  font-family: "Tamil Display";
+  src: url("./assets/fonts/tamil-800.woff2") format("woff2");
+  font-weight: 800;
+  size-adjust: 86%;
+  font-display: block;
+}
+
+@theme {
+  --font-display: "Eczar", "Tamil Display", Georgia, "Times New Roman", serif;
+  --font-ui: "Anek Latin", "Tamil UI", system-ui, sans-serif;
+  --font-hand: "Kalam", "Tamil UI", "Segoe Print", cursive;
+
+  --color-paper: #f5ead0;
+  --color-paper-deep: #e4d2a8;
+  --color-ink: #2b2016;
+  --color-ink-soft: #66533c;
+  --color-cloth: #1b4132;
+  --color-cloth-deep: #0e231a;
+  --color-foil: #e3bf6d;
+  --color-ball: #a3271f;
+  --color-red-ink: #b3211a;
+  --color-blue-ink: #2b4a8f;
+  --color-pencil: #57504a;
+  --color-wood: #3a2112;
+
+  --ease-drop: cubic-bezier(0.2, 1.35, 0.4, 1);
+  --ease-glide: cubic-bezier(0.22, 0.8, 0.25, 1);
+}
+
+@layer base {
+  html {
+    background: var(--color-wood);
+    -webkit-text-size-adjust: 100%;
+  }
+  @media (min-width: 600px) and (max-width: 899.98px) and (min-height: 541px) {
+    html {
+      font-size: 18px;
+    }
+  }
+  @media (min-width: 1600px) and (min-height: 900px) {
+    html {
+      font-size: 19px;
+    }
+  }
+  /* Tamil needs more height for its vowel signs and less tracking. */
+  html[lang="ta"] body {
+    line-height: 1.5;
+    letter-spacing: 0;
+  }
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    overflow-x: clip;
+    font-family: var(--font-ui);
+    color: var(--color-paper);
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior-y: none;
+  }
+  button,
+  a {
+    touch-action: manipulation;
+  }
+  button {
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-foil);
+    outline-offset: 3px;
+  }
+  ::selection {
+    background: #e3bf6d;
+    color: #2b2016;
+  }
+}
+
+/*
+ * Materials and layout live in the components layer, so that a Tailwind
+ * utility on the element always has the last word.
+ */
+@layer components {
+  /* ------------------------------------------------------------------ layout */
+
+  .desk-grid {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    width: 100%;
+    max-width: 1640px;
+    margin-inline: auto;
+    padding: max(8px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right))
+      max(10px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  }
+  .desk-grid[data-zone="home"] {
+    min-height: 100dvh;
+    grid-template:
+      "bar" 40px
+      "book" clamp(270px, 58dvh, 640px)
+      "side" 1fr / minmax(0, 1fr);
+  }
+  /* Phones: a small scoreboard between the two knobs, and everything else goes to the book. */
+  .desk-grid[data-zone="play"] {
+    height: 100dvh;
+    row-gap: 6px;
+    grid-template:
+      "bar" auto
+      "board" auto
+      "book" minmax(0, 1fr)
+      "notes" auto
+      "dock" auto / minmax(0, 1fr);
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .area-bar {
+    grid-area: bar;
+  }
+  .area-book {
+    grid-area: book;
+  }
+  .area-side {
+    grid-area: side;
+  }
+  .area-board {
+    grid-area: board;
+  }
+  .area-notes {
+    grid-area: notes;
+  }
+  .area-dock {
+    grid-area: dock;
+  }
+  .area-report {
+    grid-column: 1;
+    grid-row: book-start / notes-end;
+  }
+  .desk-grid[data-zone="play"] .area-board {
+    justify-self: center;
+    width: 100%;
+    max-width: 480px;
+  }
+  .desk-grid[data-zone="play"] .area-book {
+    margin-inline: -12px;
+  }
+
+  /* Wide screens, and phones held sideways: book on the left, everything else beside it. */
+  @media (min-width: 900px), (orientation: landscape) and (max-height: 540px) {
+    .desk-grid {
+      column-gap: clamp(20px, 4vw, 64px);
+    }
+    .desk-grid[data-zone="home"] {
+      grid-template:
+        "bar bar" 48px
+        "book side" minmax(0, 1fr) / minmax(0, 1.12fr) minmax(300px, 32.5rem);
+    }
+    .desk-grid[data-zone="play"] {
+      grid-template:
+        "bar bar" 48px
+        "book board" auto
+        "book notes" minmax(0, 1fr)
+        "book dock" auto / minmax(0, 1fr) clamp(290px, 29vw, 26.25rem);
+      row-gap: 22px;
+    }
+    .desk-grid[data-zone="play"] .area-bar {
+      grid-area: bar;
+      pointer-events: auto;
+    }
+    .desk-grid[data-zone="play"] .area-board {
+      grid-area: board;
+      justify-self: stretch;
+      width: auto;
+      max-width: none;
+    }
+    .desk-grid[data-zone="play"] .area-book {
+      margin-inline: 0;
+    }
+    .area-report {
+      grid-column: 2;
+      grid-row: board-start / notes-end;
+    }
+  }
+  @media (min-width: 900px) and (min-height: 541px) {
+    .desk-grid {
+      padding: 20px 48px 40px;
+    }
+    .desk-grid[data-zone="home"] .area-book {
+      position: sticky;
+      top: 20px;
+      height: min(calc(100dvh - 108px), 900px);
+    }
+  }
+  @media (orientation: landscape) and (max-height: 540px) {
+    .desk-grid[data-zone="play"] {
+      row-gap: 10px;
+    }
+    /* Sideways there is no height beside the book, so the report lies on top of it. */
+    .area-report {
+      grid-column: 1;
+      grid-row: book-start / book-end;
+    }
+    .desk-grid[data-zone="home"] .area-book {
+      position: sticky;
+      top: 8px;
+      height: calc(100dvh - 72px);
+    }
+  }
+
+  /* --------------------------------------------------------------- controls */
+
+  .btn-ball {
+    --drop: 5px;
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.55rem;
+    min-height: 54px;
+    padding: 0 22px;
+    border: 0;
+    border-radius: 15px;
+    color: #fff3dc;
+    font: 700 1.25rem/1 var(--font-ui);
+    font-stretch: 88%;
+    text-shadow: 0 1px 1px rgba(60, 8, 3, 0.7);
+    background: radial-gradient(130% 150% at 28% -10%, #cb4a3c 0%, #a92c23 42%, #82201a 100%);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 214, 190, 0.5),
+      inset 0 -3px 8px rgba(60, 6, 2, 0.45),
+      0 var(--drop) 0 #571310,
+      0 calc(var(--drop) + 10px) 20px -4px rgba(20, 7, 2, 0.65);
+    margin-bottom: 5px;
+    transition:
+      transform 0.09s ease-out,
+      box-shadow 0.09s ease-out,
+      filter 0.2s;
+  }
+  /* The seam: two rows of stitches, like the ball it is named after. */
+  .btn-ball::before,
+  .btn-ball::after {
+    content: "";
+    position: absolute;
+    inset-inline: 18px;
+    height: 4px;
+    border-radius: 3px;
+    opacity: 0.62;
+    background: repeating-linear-gradient(112deg, #ffe7c2 0 2px, transparent 2px 9px);
+  }
+  .btn-ball::before {
+    top: 6px;
+  }
+  .btn-ball::after {
+    bottom: 6px;
+    background: repeating-linear-gradient(68deg, #ffe7c2 0 2px, transparent 2px 9px);
+  }
+  @media (min-width: 900px) and (min-height: 541px) {
+    .btn-ball {
+      --drop: 6px;
+      min-height: 66px;
+      padding: 0 30px;
+      border-radius: 18px;
+      font-size: 1.5rem;
+      margin-bottom: 6px;
+    }
+    .btn-ball::before {
+      top: 8px;
+    }
+    .btn-ball::after {
+      bottom: 8px;
+    }
+    .btn-paper {
+      min-height: 60px;
+      border-radius: 16px;
+      font-size: 1.1875rem;
+    }
+  }
+  @media (hover: hover) {
+    .btn-ball:hover {
+      filter: brightness(1.08);
+    }
+    .btn-paper:hover {
+      filter: brightness(1.05);
+    }
+  }
+  .btn-ball:active,
+  .btn-ball[data-down="true"] {
+    --drop: 1px;
+    transform: translateY(5px);
+  }
+  .btn-ball[data-down="true"] {
+    filter: brightness(0.82) saturate(0.85);
+  }
+
+  .btn-paper {
+    --drop: 5px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 52px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 14px;
+    color: var(--color-ink);
+    font: 700 1.0625rem/1 var(--font-ui);
+    font-stretch: 88%;
+    text-decoration: none;
+    white-space: nowrap;
+    background: linear-gradient(170deg, #fbf3de, #e9d9b3);
+    box-shadow:
+      inset 0 1px 0 #fffaf0,
+      0 var(--drop) 0 #a98d59,
+      0 calc(var(--drop) + 8px) 16px -4px rgba(20, 7, 2, 0.55);
+    margin-bottom: 5px;
+    transition:
+      transform 0.09s ease-out,
+      box-shadow 0.09s ease-out,
+      filter 0.2s;
+  }
+  .btn-paper:active {
+    --drop: 1px;
+    transform: translateY(4px);
+  }
+  .btn-cloth {
+    color: #f8eed4;
+    background: linear-gradient(170deg, #2a624a, #1b4132);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.22),
+      0 var(--drop) 0 #0b2017,
+      0 calc(var(--drop) + 8px) 16px -4px rgba(20, 7, 2, 0.55);
+  }
+
+  .btn-knob {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 1px solid rgba(245, 234, 208, 0.18);
+    color: var(--color-paper);
+    background: rgba(14, 33, 25, 0.9);
+    box-shadow: 0 4px 10px rgba(20, 7, 2, 0.45);
+    transition: background 0.15s;
+  }
+  @media (min-width: 900px) and (min-height: 541px) {
+    .btn-knob {
+      width: 44px;
+      height: 44px;
+    }
+  }
+  .btn-knob:hover {
+    background: #1f4a38;
+  }
+
+  /* -------------------------------------------------------------- scoreboard */
+
+  .board {
+    --frame: 4px;
+    position: relative;
+    margin: var(--frame);
+    padding: 6px 10px 7px;
+    border-radius: 5px;
+    color: var(--color-paper);
+    background:
+      repeating-linear-gradient(
+        to bottom,
+        transparent 0 29px,
+        rgba(0, 0, 0, 0.3) 29px 30px,
+        rgba(255, 255, 255, 0.04) 30px 31px
+      ),
+      linear-gradient(160deg, #21503d, #163529 45%, #10271d);
+    box-shadow:
+      inset 0 2px 8px rgba(0, 0, 0, 0.5),
+      0 0 0 var(--frame) #55331b,
+      0 0 0 calc(var(--frame) + 1px) rgba(255, 222, 170, 0.2),
+      0 10px 20px var(--frame) rgba(20, 8, 2, 0.55);
+    transition: box-shadow 0.4s;
+  }
+  /* Brass screws at the corners of the wooden frame. */
+  .board::after {
+    --screw: radial-gradient(circle, #f3d995 0 0.9px, #a57c34 1.4px, #3d2a0c 1.9px, transparent 2.3px);
+    content: "";
+    position: absolute;
+    inset: calc(var(--frame) * -1);
+    pointer-events: none;
+    background:
+      var(--screw) 0 0 / var(--frame) var(--frame),
+      var(--screw) 100% 0 / var(--frame) var(--frame),
+      var(--screw) 0 100% / var(--frame) var(--frame),
+      var(--screw) 100% 100% / var(--frame) var(--frame);
+    background-repeat: no-repeat;
+  }
+  .board[data-gold="on"] {
+    box-shadow:
+      inset 0 2px 8px rgba(0, 0, 0, 0.5),
+      0 0 0 var(--frame) #7a5220,
+      0 0 0 calc(var(--frame) + 1px) #f0cf7f,
+      0 0 30px 6px rgba(255, 200, 96, 0.34),
+      0 10px 20px var(--frame) rgba(20, 8, 2, 0.55);
+  }
+  .board-label {
+    font: 600 0.75rem/1 var(--font-ui);
+    font-stretch: 86%;
+    color: #cfd6bd;
+  }
+  @media (min-width: 900px) and (min-height: 541px) {
+    .board {
+      --frame: 6px;
+      padding: 10px 14px 12px;
+      border-radius: 8px;
+    }
+    .board-label {
+      font-size: 0.9375rem;
+    }
+  }
+  .plates {
+    display: inline-flex;
+    gap: 0.06em;
+    font: 800 var(--plate, 2rem) / 1 var(--font-ui);
+    font-stretch: 75%;
+  }
+  .plate {
+    position: relative;
+    overflow: hidden;
+    width: 0.62em;
+    height: 0.98em;
+    border-radius: 0.07em;
+    background: #050c08;
+    box-shadow:
+      inset 0 0.04em 0.12em rgba(0, 0, 0, 0.9),
+      0 1px 0 rgba(255, 255, 255, 0.1);
+  }
+  .plate-face {
+    position: absolute;
+    inset: 0.02em;
+    display: grid;
+    place-items: center;
+    padding-bottom: 0.06em;
+    border-radius: 0.06em;
+    color: #fbf1da;
+    background: linear-gradient(#22352b 0%, #14231b 49%, #0c1812 51%, #121f18 100%);
+  }
+  .plate-new[data-turn="on"] {
+    animation: plate-in 0.42s var(--ease-drop) both;
+  }
+  .plate-old {
+    animation: plate-away 0.3s ease-in both;
+  }
+
+  .board[data-gold="on"] .plates-score .plate-face {
+    color: #ffdf8e;
+    text-shadow: 0 0 0.3em rgba(255, 196, 84, 0.6);
+  }
+
+  .rope {
+    position: relative;
+    flex: 1;
+    height: 14px;
+    min-width: 40px;
+  }
+  .rope::before {
+    content: "";
+    position: absolute;
+    inset: 6px 0 auto;
+    height: 2px;
+    background: repeating-linear-gradient(90deg, rgba(245, 234, 208, 0.5) 0 6px, transparent 6px 10px);
+  }
+  .rope-ball {
+    position: absolute;
+    top: 1px;
+    left: calc(var(--at) * (100% - 12px));
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background:
+      linear-gradient(
+        90deg,
+        transparent 4.5px,
+        rgba(255, 231, 194, 0.85) 4.5px 5.5px,
+        transparent 5.5px 6.5px,
+        rgba(255, 231, 194, 0.85) 6.5px 7.5px,
+        transparent 7.5px
+      ),
+      radial-gradient(circle at 34% 28%, #ec7a6c, #a92c23 55%, #5c1410);
+    box-shadow: 1px 2px 3px rgba(0, 0, 0, 0.6);
+    rotate: calc(var(--at) * 900deg);
+    transition:
+      left 0.7s var(--ease-glide),
+      rotate 0.7s var(--ease-glide);
+  }
+
+  /* ---------------------------------------------------------------- notebook */
+
+  .notebook {
+    --rule: 36px;
+    --margin: 54px;
+    position: relative;
+    color: var(--color-pencil);
+    border-radius: 3px 7px 7px 3px;
+    background:
+      linear-gradient(
+        90deg,
+        transparent var(--margin),
+        rgba(190, 62, 52, 0.55) var(--margin) calc(var(--margin) + 1px),
+        transparent calc(var(--margin) + 1px)
+      ),
+      repeating-linear-gradient(
+        to bottom,
+        transparent 0 calc(var(--rule) - 1px),
+        rgba(78, 124, 172, 0.36) calc(var(--rule) - 1px) var(--rule)
+      ),
+      linear-gradient(172deg, #fcf6e6, #f1e6ca);
+    box-shadow:
+      0 1px 0 #fffaf0 inset,
+      0 2px 0 -1px #dccca2,
+      0 4px 0 -2px #e9dcb9,
+      0 12px 20px -2px rgba(20, 8, 2, 0.55);
+  }
+  @media (min-width: 900px), (orientation: landscape) and (max-height: 540px) {
+    .notebook {
+      --rule: 38px;
+      --margin: 30px;
+    }
+  }
+  .run-mark {
+    flex: none;
+    width: calc(var(--rule) * 0.75);
+    height: calc(var(--rule) * 0.95);
+    overflow: visible;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .run-mark .drawn {
+    stroke-dasharray: 1;
+  }
+  .run-mark[data-fresh="true"] .drawn {
+    animation: draw 0.34s 0.3s ease-out both;
+  }
+  .run-mark[data-fresh="true"] .drawn-late {
+    animation: draw 0.3s 0.62s ease-out both;
+  }
+
+  .strip {
+    scrollbar-width: none;
+    margin-left: -8px;
+    padding-left: 8px;
+    /* Older runs slip out of sight under the margin. */
+    mask-image: linear-gradient(90deg, transparent, #000 10px);
+  }
+  .strip::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* ------------------------------------------------------------- book overlay */
+
+  /* A brass magnifying glass, held over the page to read its number. */
+  .lens {
+    position: absolute;
+    line-height: 1;
+    animation: lens-in 0.4s 0.02s var(--ease-drop) both;
+  }
+  /* A glass lying below the book is clear of the stamp, so it stays to show the number. */
+  .reveal[data-out="true"] .lens[data-place="over"] {
+    animation:
+      lens-in 0.4s 0.02s var(--ease-drop) both,
+      lens-away 0.2s var(--stamp-at) ease-in forwards;
+  }
+  .lens-rim {
+    position: absolute;
+    inset: 0;
+    padding: 5.5%;
+    border-radius: 50%;
+    background: conic-gradient(from 210deg, #fbeab4, #b4832d 17%, #f2d68c 36%, #74501a 55%, #dcb25a 74%, #fbeab4);
+    box-shadow:
+      0 0 0 1px rgba(62, 38, 8, 0.8),
+      0 18px 26px -4px rgba(24, 10, 2, 0.55);
+  }
+  .lens-glass {
+    position: relative;
+    display: grid;
+    place-items: center;
+    align-content: center;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    border-radius: 50%;
+    background: radial-gradient(circle at 44% 40%, #fffbee 0 34%, #f4e5c4 64%, #d0b886 100%);
+    box-shadow:
+      inset 0 0 0 1px rgba(80, 52, 14, 0.85),
+      inset 0 5px 16px rgba(70, 40, 10, 0.5);
+  }
+  /* Window light on the glass. */
+  .lens-glass::after {
+    content: "";
+    position: absolute;
+    inset: 5% 12% 54% 12%;
+    border-radius: 50%;
+    background: linear-gradient(175deg, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0) 75%);
+  }
+  .lens-handle {
+    position: absolute;
+    top: 50%;
+    left: 43.5%;
+    width: 13%;
+    height: 48%;
+    border-radius: 24% 24% 50% 50% / 8% 8% 18% 18%;
+    background: linear-gradient(90deg, #2c160a, #8d5627 36%, #ad6c36 50%, #4c2a12 80%, #2a1509);
+    box-shadow: 0 12px 16px rgba(24, 10, 2, 0.5);
+    transform-origin: 50% 0;
+    transform: rotate(-42deg) translateY(103%);
+  }
+  .lens[data-side="right"] .lens-handle {
+    transform: rotate(42deg) translateY(103%);
+  }
+  .lens-handle::before {
+    content: "";
+    position: absolute;
+    inset: 0 -8% auto;
+    height: 20%;
+    border-radius: 3px;
+    background: linear-gradient(90deg, #7a551c, #f6dfa0 40%, #c0933f 70%, #6a4712);
+  }
+  .lens-label {
+    position: relative;
+    margin-bottom: 0.15em;
+    font-family: var(--font-ui);
+    font-weight: 700;
+    line-height: 1.2;
+    white-space: nowrap;
+    color: var(--color-ink-soft);
+  }
+  .lens-number {
+    position: relative;
+    display: flex;
+    padding-top: 0.14em;
+    font-family: var(--font-display);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: rgba(43, 32, 22, 0.5);
+  }
+  .lens-digit {
+    position: relative;
+    color: var(--mark);
+  }
+  .lens-digit::after {
+    content: "";
+    position: absolute;
+    inset: auto 4% 0.06em;
+    height: 0.06em;
+    border-radius: 1em;
+    background: var(--mark);
+    transform-origin: left;
+    animation: underline 0.2s 0.3s ease-out both;
+  }
+
+  .reveal-ring {
+    position: absolute;
+    overflow: visible;
+    fill: none;
+    stroke: var(--mark);
+    stroke-linecap: round;
+    transform: translate(-50%, -50%) rotate(-7deg);
+  }
+  .reveal-ring path {
+    stroke-dasharray: 1;
+    animation: draw 0.24s ease-out both;
+  }
+  .shout {
+    position: absolute;
+    white-space: nowrap;
+    font: 800 1em/1 var(--font-display);
+    color: #1d5a41;
+    -webkit-text-stroke: 0.2em #f8eed4;
+    paint-order: stroke fill;
+    filter: drop-shadow(0 3px 3px rgba(30, 14, 4, 0.45));
+    animation: shout 0.42s 0.2s var(--ease-drop) both;
+  }
+
+  .plus-run {
+    position: fixed;
+    z-index: 40;
+    pointer-events: none;
+    font: 800 1em/1 var(--font-display);
+    color: #ffe6a3;
+    -webkit-text-stroke: 0.16em #143226;
+    paint-order: stroke fill;
+  }
+
+  .banner {
+    position: absolute;
+    z-index: 6;
+    left: 50%;
+    pointer-events: none;
+    text-align: center;
+    color: #f0d592;
+    background:
+      repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.03) 0 1px, transparent 1px 3px),
+      linear-gradient(#25573f, #17382a);
+    border-block: 2px solid #d9b25c;
+    outline: 1px solid rgba(217, 178, 92, 0.5);
+    outline-offset: -6px;
+    box-shadow: 0 14px 28px rgba(20, 8, 2, 0.5);
+    animation: banner 2.5s var(--ease-glide) both;
+  }
+
+  /* --------------------------------------------------------------------- out */
+
+  .hush {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(95% 72% at 50% 42%, rgba(24, 7, 2, 0.1) 30%, rgba(20, 5, 2, 0.84) 100%);
+    opacity: 0;
+    transition: opacity 0.35s;
+  }
+  .hush[data-on="true"] {
+    opacity: 1;
+  }
+  .shaken {
+    animation: shake 0.42s linear both;
+  }
+
+  .out-stamp {
+    position: absolute;
+    animation: stamp 0.3s cubic-bezier(0.5, 0, 0.9, 0.6) both;
+  }
+
+  .dock-in {
+    animation: rise 0.4s var(--ease-glide) both;
+  }
+
+  /* ------------------------------------------------------------- report card */
+
+  .report {
+    position: relative;
+    color: var(--color-ink);
+    border-radius: 5px;
+    background:
+      radial-gradient(120% 70% at 0% 0%, rgba(255, 252, 240, 0.9), transparent 60%),
+      linear-gradient(165deg, #f9f0d9, #ecdcb7);
+    box-shadow:
+      0 0 0 1px rgba(120, 90, 45, 0.25),
+      0 3px 0 -1px #cdb788,
+      0 26px 44px -6px rgba(16, 6, 1, 0.75);
+    animation: report-in 0.62s var(--ease-glide) both;
+  }
+  .report-frame {
+    border: 2px solid #1b4132;
+    outline: 1px solid rgba(27, 65, 50, 0.6);
+    outline-offset: 3px;
+    margin: 12px;
+    padding: 14px 16px 16px;
+  }
+
+  .dotted {
+    border-bottom: 2px dotted rgba(75, 58, 41, 0.42);
+  }
+  .name-field {
+    width: 100%;
+    min-width: 0;
+    height: 38px;
+    padding: 6px 4px 0;
+    border: 0;
+    border-bottom: 2px dotted rgba(75, 58, 41, 0.5);
+    border-radius: 0;
+    background: transparent;
+    color: var(--color-blue-ink);
+    font: 400 1.375rem/1.1 var(--font-hand);
+  }
+  .name-field::placeholder {
+    color: rgba(43, 74, 143, 0.62);
+  }
+  .name-field:focus {
+    outline: none;
+    border-bottom: 2px solid var(--color-blue-ink);
+  }
+  .red-circle path {
+    fill: none;
+    stroke: var(--color-red-ink);
+    stroke-width: 4.5;
+    stroke-linecap: round;
+    stroke-dasharray: 1;
+    animation: draw 0.5s 1.15s ease-in-out both;
+  }
+  .handwritten {
+    animation: write 0.7s 1.5s linear both;
+  }
+  .handwritten-late {
+    animation: write 0.9s 2s linear both;
+  }
+
+  .seal {
+    animation: seal 0.34s 1.35s cubic-bezier(0.4, 0, 0.8, 0.9) both;
+  }
+
+  .star-in {
+    animation: star 0.4s var(--ease-drop) both;
+  }
+
+  /* -------------------------------------------------------------- share sheet */
+
+  .sheet {
+    width: min(100vw, 860px);
+    max-width: none;
+    max-height: min(100dvh, 820px);
+    margin: auto auto 0;
+    padding: 0;
+    border: 0;
+    border-radius: 20px 20px 0 0;
+    color: var(--color-ink);
+    background: linear-gradient(170deg, #f9f0d9, #ecdcb7);
+    box-shadow: 0 -18px 60px rgba(12, 4, 0, 0.7);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .sheet[open] {
+    animation: sheet-in 0.34s var(--ease-glide);
+  }
+  .sheet::backdrop {
+    background: rgba(20, 8, 3, 0.74);
+    animation: fade-in 0.25s;
+  }
+
+  @media (min-width: 720px) {
+    .sheet {
+      margin: auto;
+      border-radius: 14px;
+    }
+  }
+  .sheet-small {
+    width: min(calc(100vw - 32px), 400px);
+    margin: auto;
+    border-radius: 14px;
+  }
+}
+
+/* -------------------------------------------------------- language (Tamil) */
+
+/* Tamil headings and bold labels read heavier than English at the same weight,
+   so each step is lightened one notch. Sizes are handled by size-adjust above. */
+html[lang="ta"] .font-extrabold {
+  font-weight: 700;
+}
+html[lang="ta"] .font-bold {
+  font-weight: 600;
+}
+html[lang="ta"] .font-semibold {
+  font-weight: 500;
+}
+html[lang="ta"] .leading-none {
+  line-height: 1.22;
+}
+html[lang="ta"] .leading-tight {
+  line-height: 1.3;
+}
+html[lang="ta"] .btn-ball,
+html[lang="ta"] .btn-paper,
+html[lang="ta"] .btn-knob {
+  line-height: 1.3;
+}
+
+/* The report's title and date share one line, so the Tamil title is set smaller. */
+html[lang="ta"] #report-title {
+  font-size: clamp(1rem, 5vw, 1.375rem);
+}
+/* The two end-of-game buttons stay on one line each, even on narrow phones. */
+html[lang="ta"] .dock-in button {
+  font-size: clamp(0.8125rem, 4.1vw, 1.125rem);
+}
+
+/* Language gate, shown once on the first visit. */
+.gate-backdrop {
+  background:
+    radial-gradient(120% 90% at 30% 20%, rgba(255, 226, 170, 0.18), rgba(0, 0, 0, 0) 60%),
+    linear-gradient(180deg, #3a2112 0%, #24130a 100%);
+}
+.gate-card {
+  background:
+    radial-gradient(120% 70% at 0% 0%, rgba(255, 252, 240, 0.9), transparent 60%),
+    linear-gradient(165deg, #f9f0d9, #ecdcb7);
+  box-shadow:
+    0 0 0 1px rgba(120, 90, 45, 0.25),
+    0 3px 0 -1px #cdb788,
+    0 40px 70px -10px rgba(10, 4, 0, 0.8);
+  animation: gate-in 0.75s var(--ease-glide) both;
+}
+.gate-card::before {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  border: 1.5px solid rgba(27, 65, 50, 0.45);
+  border-radius: 3px;
+  pointer-events: none;
+}
+.gate-book {
+  perspective: 500px;
+}
+.gate-page,
+.gate-cover {
+  position: absolute;
+  inset: 0;
+  border-radius: 3px 6px 6px 3px;
+}
+.gate-page {
+  background: linear-gradient(90deg, #efe2bd, #fbf4de);
+  box-shadow: inset 0 0 0 1px rgba(120, 90, 45, 0.3);
+  transform: translateX(3px) translateY(3px);
+}
+.gate-cover {
+  display: grid;
+  place-content: center;
+  gap: 2px;
+  background: linear-gradient(120deg, #245a44, #1b4132 60%, #143226);
+  color: #f0d592;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-align: center;
+  transform-origin: left center;
+  animation: cover-open 1.2s 0.35s var(--ease-glide) both;
+  box-shadow: 2px 4px 8px rgba(10, 4, 0, 0.4);
+}
+.gate-option {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 18px 10px 14px;
+  border: 2px solid rgba(27, 65, 50, 0.22);
+  border-radius: 12px;
+  background: linear-gradient(170deg, #fffaf0, #f1e4c4);
+  color: var(--color-ink);
+  box-shadow: 0 4px 0 -1px #d3bd8b, 0 10px 18px -6px rgba(40, 20, 6, 0.4);
+  animation: option-in 0.5s var(--ease-glide) both;
+  transition:
+    border-color 0.2s,
+    transform 0.15s,
+    box-shadow 0.2s;
+}
+.gate-option:hover {
+  transform: translateY(-2px);
+}
+.gate-option:focus-visible {
+  outline: 3px solid var(--color-foil);
+  outline-offset: 3px;
+}
+.gate-option.is-picked {
+  border-color: var(--color-cloth);
+  box-shadow: 0 0 0 3px rgba(227, 191, 109, 0.55), 0 4px 0 -1px #d3bd8b, 0 12px 22px -6px rgba(40, 20, 6, 0.5);
+  background: linear-gradient(170deg, #fff8e3, #f6e7bd);
+}
+.gate-check {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid rgba(27, 65, 50, 0.3);
+  color: transparent;
+  transition: all 0.25s var(--ease-drop);
+}
+.gate-option.is-picked .gate-check {
+  background: var(--color-cloth);
+  border-color: var(--color-cloth);
+  color: var(--color-foil);
+  animation: check-pop 0.4s var(--ease-drop);
+}
+.gate-big {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+/* Tamil words are wider, so the notebook margin and labels make room for them. */
+html[lang="ta"] .notebook {
+  --margin: 78px;
+}
+html[lang="ta"] .btn-ball,
+html[lang="ta"] .btn-paper {
+  white-space: normal;
+  text-align: center;
+}
+html[lang="ta"] .gate-big {
+  font-weight: 700;
+  font-size: 1.375rem;
+}
+.gate-small {
+  font-family: var(--font-ui);
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-ink-soft);
+}
+html[lang="ta"] .gate-small {
+  font-weight: 500;
+}
+.gate-lead {
+  font-size: 0.75rem;
+  color: var(--color-ink-soft);
+  opacity: 0.85;
+}
+html[lang="ta"] .gate-lead {
+  font-size: 0.6875rem;
+}
+
+@keyframes gate-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.98);
+  }
+}
+@keyframes cover-open {
+  from {
+    transform: rotateY(0deg);
+  }
+  to {
+    transform: rotateY(-58deg);
+  }
+}
+@keyframes option-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@keyframes check-pop {
+  0% {
+    transform: scale(0.2);
+  }
+  70% {
+    transform: scale(1.18);
+  }
+}
+
+/* ---------------------------------------------------------------- movement */
+
+@keyframes plate-in {
+  from {
+    transform: translateY(-104%);
+  }
+}
+
+@keyframes plate-away {
+  to {
+    transform: translateY(70%);
+    filter: brightness(0.3);
+  }
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes lens-in {
+  from {
+    transform: translate(calc(-50% + var(--from-x)), calc(-50% + var(--from-y))) scale(0.16);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  to {
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+@keyframes lens-away {
+  to {
+    transform: translate(-50%, -50%) scale(1.16);
+    opacity: 0;
+  }
+}
+
+@keyframes underline {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes shout {
+  from {
+    transform: translate(-50%, -50%) rotate(-16deg) scale(0.2);
+    opacity: 0;
+  }
+  to {
+    transform: translate(-50%, -50%) rotate(-6deg) scale(1);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes banner {
+  0% {
+    transform: translateX(-50%) rotate(-2deg);
+    clip-path: inset(-20% 100% -60% 0);
+  }
+  15%,
+  82% {
+    transform: translateX(-50%) rotate(-2deg);
+    clip-path: inset(-20% 0 -60% 0);
+  }
+  100% {
+    transform: translateX(-50%) rotate(-2deg);
+    clip-path: inset(-20% 0 -60% 100%);
+  }
+}
+
+@keyframes shake {
+  0% {
+    transform: translate(0, 0);
+  }
+  12% {
+    transform: translate(-9px, 7px) rotate(-0.5deg);
+  }
+  26% {
+    transform: translate(8px, -6px) rotate(0.45deg);
+  }
+  42% {
+    transform: translate(-6px, -3px) rotate(-0.25deg);
+  }
+  60% {
+    transform: translate(4px, 3px);
+  }
+  80% {
+    transform: translate(-2px, 1px);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes stamp {
+  from {
+    transform: translate(-50%, -50%) perspective(900px) rotateX(18deg) rotate(4deg) scale(3.4);
+    opacity: 0;
+  }
+  70% {
+    opacity: 1;
+  }
+  to {
+    transform: translate(-50%, -50%) perspective(900px) rotateX(18deg) rotate(-9deg) scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(26px);
+    opacity: 0;
+  }
+}
+
+@keyframes report-in {
+  from {
+    transform: translateY(70vh) rotate(7deg);
+  }
+  to {
+    transform: rotate(var(--lie, -0.6deg));
+  }
+}
+
+@keyframes write {
+  from {
+    clip-path: inset(-20% 100% -20% 0);
+  }
+  to {
+    clip-path: inset(-20% -4% -20% 0);
+  }
+}
+
+@keyframes seal {
+  from {
+    transform: rotate(-20deg) scale(2.6);
+    opacity: 0;
+  }
+  60% {
+    opacity: 1;
+  }
+  to {
+    transform: rotate(11deg) scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes star {
+  from {
+    transform: scale(0) rotate(-60deg);
+  }
+}
+
+@keyframes sheet-in {
+  from {
+    transform: translateY(60%);
+    opacity: 0.4;
+  }
+}
+
+/* ------------------------------------------------------------------- calm */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+  }
+  .banner {
+    animation: hold 2.5s linear both !important;
+  }
+}
+@keyframes hold {
+  0%,
+  95% {
+    transform: translateX(-50%) rotate(-2deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(-50%) rotate(-2deg);
+    opacity: 0;
+  }
+}
